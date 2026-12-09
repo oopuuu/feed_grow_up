@@ -307,7 +307,7 @@ export function App() {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  // Apply theme class
+  // Apply theme class & sync theme-color meta tags
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
@@ -315,6 +315,10 @@ export function App() {
         settings.theme === 'dark' || (settings.theme === 'system' && media.matches);
       setIsDark(dark);
       document.documentElement.classList.toggle('dark', dark);
+      const color = dark ? '#141418' : '#FAF9F6';
+      document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
+        el.setAttribute('content', color);
+      });
     };
     apply();
     media.addEventListener('change', apply);
@@ -628,7 +632,11 @@ export function App() {
 
   if (authPromptOpen) {
     return (
-      <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#141418] px-4 flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#141418] px-4 pt-safe flex items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="ios-status-bar-cap z-40 bg-[#FAF9F6] dark:bg-[#141418] no-print"
+        />
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -676,7 +684,15 @@ export function App() {
   }
 
   if (!profile) {
-    return <Onboarding onComplete={handleOnboardingComplete} />;
+    return (
+      <>
+        <div
+          aria-hidden="true"
+          className="ios-status-bar-cap z-40 bg-[#FAF9F6] dark:bg-[#141418] no-print"
+        />
+        <Onboarding onComplete={handleOnboardingComplete} />
+      </>
+    );
   }
 
   const homeGuideSourceStatus: 'network' | 'cache' | 'loading' | 'error' = homeGuideLoading
@@ -687,8 +703,12 @@ export function App() {
 
   return (
     <>
+      <div
+        aria-hidden="true"
+        className="ios-status-bar-cap z-40 bg-[#FAF9F6] dark:bg-[#141418] no-print"
+      />
       <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#141418] pb-24 no-print">
-        <main className="max-w-lg mx-auto px-4 pt-safe pt-3">
+        <main className="max-w-lg mx-auto px-4 pt-safe">
           {tab === 'today' && (
             <TodayPage
               profile={profile}
@@ -816,7 +836,10 @@ export function App() {
 
         {/* Toast Notification */}
         {toast && (
-          <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-800 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold shadow-lg pointer-events-none">
+          <div
+            style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}
+            className="fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-stone-800 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-semibold shadow-lg pointer-events-none"
+          >
             {toast}
           </div>
         )}

@@ -36,7 +36,17 @@
 }
 
 .pt-safe {
-  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+}
+
+/* Solid cap over iOS safe-area status bar only, preventing WebKit standalone mode top blur from bleeding over page headers */
+.ios-status-bar-cap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  pointer-events: none;
 }
 
 /* Hide scrollbars cleanly for horizontal pill scrollers */
