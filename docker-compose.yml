@@ -1,0 +1,16 @@
+services:
+  baby-grow:
+    build: .
+    image: baby-feed-grow-up:latest
+    container_name: baby-grow-pwa
+    restart: unless-stopped
+    ports:
+      - "8088:3000"
+    environment:
+      - TZ=Asia/Shanghai
+      - PORT=3000
+      - DATA_DIR=/app/data
+      # 可选：开启家庭访问口令后，手机首次打开需输入此口令才能读取/同步宝宝记录
+      # - ACCESS_PASSCODE=your-family-passcode
+    volumes:
+      - ./data:/app/data

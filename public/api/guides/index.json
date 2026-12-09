@@ -1,0 +1,20 @@
+{
+  "version": "2026.12",
+  "updatedAt": "2026-12-09",
+  "stages": [
+    { "month": 0, "stageLabel": "新生儿期", "ageRange": "0–1 月龄（第 1–28 天）", "file": "month-0.json" },
+    { "month": 1, "stageLabel": "满月期", "ageRange": "1–2 月龄（满月）", "file": "month-1.json" },
+    { "month": 2, "stageLabel": "二月龄", "ageRange": "2–3 月龄", "file": "month-2.json" },
+    { "month": 3, "stageLabel": "三月龄", "ageRange": "3–4 月龄（百天）", "file": "month-3.json" },
+    { "month": 4, "stageLabel": "四月龄", "ageRange": "4–5 月龄", "file": "month-4.json" },
+    { "month": 5, "stageLabel": "五月龄", "ageRange": "5–6 月龄", "file": "month-5.json" },
+    { "month": 6, "stageLabel": "六月龄", "ageRange": "6–7 月龄（辅食启动）", "file": "month-6.json" },
+    { "month": 7, "stageLabel": "七月龄", "ageRange": "7–8 月龄", "file": "month-7.json" },
+    { "month": 8, "stageLabel": "八月龄", "ageRange": "8–9 月龄", "file": "month-8.json" },
+    { "month": 9, "stageLabel": "九月龄", "ageRange": "9–10 月龄", "file": "month-9.json" },
+    { "month": 10, "stageLabel": "十月龄", "ageRange": "10–11 月龄", "file": "month-10.json" },
+    { "month": 11, "stageLabel": "十一月龄", "ageRange": "11–12 月龄", "file": "month-11.json" },
+    { "month": 12, "stageLabel": "一岁期", "ageRange": "12–18 月龄", "file": "month-12.json" },
+    { "month": 18, "stageLabel": "一岁半+", "ageRange": "18–24 月龄", "file": "month-18.json" }
+  ]
+}
