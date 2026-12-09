@@ -113,7 +113,7 @@ export const SleepModal: React.FC<SleepModalProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] text-stone-500 dark:text-stone-400 mb-1">
                 入睡时间
               </label>
@@ -121,10 +121,10 @@ export const SleepModal: React.FC<SleepModalProps> = ({
                 type="time"
                 value={startStr}
                 onChange={(e) => setStartStr(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium text-stone-800 dark:text-stone-100"
+                className="w-full min-w-0 h-10 px-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium text-stone-800 dark:text-stone-100"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] text-stone-500 dark:text-stone-400 mb-1">
                 醒来时间
               </label>
@@ -132,7 +132,7 @@ export const SleepModal: React.FC<SleepModalProps> = ({
                 type="time"
                 value={endStr}
                 onChange={(e) => setEndStr(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium text-stone-800 dark:text-stone-100"
+                className="w-full min-w-0 h-10 px-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-medium text-stone-800 dark:text-stone-100"
               />
             </div>
           </div>

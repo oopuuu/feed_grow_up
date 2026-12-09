@@ -92,8 +92,8 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="min-w-0">
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                 出生日期
               </label>
@@ -102,11 +102,11 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                 value={birthDate}
                 max={toDateKey(new Date())}
                 onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-700 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#E07A5F]/40"
+                className="w-full min-w-0 h-11 px-3 rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-700 text-sm text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-[#E07A5F]/40"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-sm font-semibold text-stone-700 dark:text-stone-200 mb-1.5">
                 性别（可选）
               </label>
@@ -122,7 +122,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                     key={item.val}
                     type="button"
                     onClick={() => setGender(item.val)}
-                    className={`py-2.5 rounded-xl text-xs font-medium border transition-colors ${
+                    className={`h-11 rounded-xl text-xs font-medium border transition-colors ${
                       gender === item.val
                         ? 'bg-[#FCECE6] dark:bg-[#E07A5F]/20 border-[#E07A5F] text-[#C85A3F] dark:text-[#F4A28C]'
                         : 'bg-stone-50 dark:bg-stone-900/60 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-400'

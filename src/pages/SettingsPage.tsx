@@ -344,24 +344,24 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         {exportPreset === 'custom' && (
           <div className="grid grid-cols-2 gap-2.5">
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] text-stone-500 mb-1">开始日期</label>
               <input
                 type="date"
                 value={customStart}
                 max={todayKey}
                 onChange={(e) => setCustomStart(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
+                className="w-full min-w-0 h-10 px-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
               />
             </div>
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] text-stone-500 mb-1">结束日期</label>
               <input
                 type="date"
                 value={customEnd}
                 max={todayKey}
                 onChange={(e) => setCustomEnd(e.target.value)}
-                className="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
+                className="w-full min-w-0 h-10 px-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
               />
             </div>
           </div>
@@ -414,45 +414,45 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           宝宝档案设置
         </h2>
         <div className="grid grid-cols-2 gap-3">
-          <div>
+          <div className="min-w-0">
             <label className="block text-[11px] text-stone-500 mb-1">宝宝名字</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
+              className="w-full min-w-0 h-10 px-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className="block text-[11px] text-stone-500 mb-1">出生日期</label>
             <input
               type="date"
               value={birthDate}
               max={todayKey}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
+              className="w-full min-w-0 h-10 px-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
             />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div>
+          <div className="min-w-0">
             <label className="block text-[11px] text-stone-500 mb-1">性别</label>
             <select
               value={gender}
               onChange={(e) => setGender(e.target.value as Gender)}
-              className="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
+              className="w-full min-w-0 h-10 px-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
             >
               <option value="unspecified">保密</option>
               <option value="boy">男宝</option>
               <option value="girl">女宝</option>
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label className="block text-[11px] text-stone-500 mb-1">主要喂养方式</label>
             <select
               value={feedingMode}
               onChange={(e) => setFeedingMode(e.target.value as FeedingMode)}
-              className="w-full px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
+              className="w-full min-w-0 h-10 px-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-stone-800 dark:text-stone-100"
             >
               <option value="mixed">混合喂养</option>
               <option value="breast">母乳亲喂</option>
