@@ -39,14 +39,24 @@
   padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
 }
 
-/* Solid cap over iOS safe-area status bar only, preventing WebKit standalone mode top blur from bleeding over page headers */
-.ios-status-bar-cap {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: env(safe-area-inset-top, 0px);
-  pointer-events: none;
+/* Suppress iOS 26/27 standalone PWA automatic top progressive blur overlay without painting visible pixels */
+@media (display-mode: standalone) {
+  .ios-pwa-blur-fix {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 11px;
+    z-index: 2147483647;
+    pointer-events: none;
+    background-color: #FAF9F6;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .dark .ios-pwa-blur-fix {
+    background-color: #141418;
+  }
 }
 
 /* Hide scrollbars cleanly for horizontal pill scrollers */

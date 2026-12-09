@@ -633,10 +633,6 @@ export function App() {
   if (authPromptOpen) {
     return (
       <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#141418] px-4 pt-safe flex items-center justify-center">
-        <div
-          aria-hidden="true"
-          className="ios-status-bar-cap z-40 bg-[#FAF9F6] dark:bg-[#141418] no-print"
-        />
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -684,15 +680,7 @@ export function App() {
   }
 
   if (!profile) {
-    return (
-      <>
-        <div
-          aria-hidden="true"
-          className="ios-status-bar-cap z-40 bg-[#FAF9F6] dark:bg-[#141418] no-print"
-        />
-        <Onboarding onComplete={handleOnboardingComplete} />
-      </>
-    );
+    return <Onboarding onComplete={handleOnboardingComplete} />;
   }
 
   const homeGuideSourceStatus: 'network' | 'cache' | 'loading' | 'error' = homeGuideLoading
@@ -703,10 +691,6 @@ export function App() {
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        className="ios-status-bar-cap z-40 bg-[#FAF9F6] dark:bg-[#141418] no-print"
-      />
       <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#141418] pb-24 no-print">
         <main className="max-w-lg mx-auto px-4 pt-safe">
           {tab === 'today' && (
