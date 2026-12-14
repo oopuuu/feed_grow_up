@@ -718,7 +718,7 @@ export function App() {
 
   return (
     <>
-      <div className={`min-h-screen bg-[#FAF9F6] dark:bg-[#141418] no-print ${settings.elderMode ? 'pb-28' : 'pb-24'}`}>
+      <div className={`min-h-screen bg-[#FAF9F6] dark:bg-[#141418] no-print ${settings.elderMode ? 'pb-32' : 'pb-24'}`}>
         <main className="max-w-lg mx-auto px-4 pt-safe">
           {tab === 'today' && (
             <TodayPage
@@ -821,7 +821,7 @@ export function App() {
 
         {/* Bottom 4-Tab Navigation */}
         <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1E1E24]/95 backdrop-blur-md border-t border-stone-200/80 dark:border-stone-800 pb-safe">
-          <div className={`max-w-lg mx-auto grid grid-cols-4 ${settings.elderMode ? 'min-h-[4.5rem]' : 'h-14'}`}>
+          <div className={`max-w-lg mx-auto grid grid-cols-4 ${settings.elderMode ? 'min-h-[5rem]' : 'h-14'}`}>
             {(
               [
                 { key: 'today', label: '今日', Icon: CalendarHeart },

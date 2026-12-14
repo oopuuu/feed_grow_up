@@ -71,7 +71,7 @@
 
 /* Elder / Presbyopia Mode (长辈大字高对比模式) */
 html.elder {
-  font-size: 19px;
+  font-size: 20px;
 }
 
 html.elder body {
@@ -80,33 +80,33 @@ html.elder body {
 
 .elder .text-\[10px\],
 .elder .text-\[11px\] {
-  font-size: 0.875rem !important;
+  font-size: 1rem !important;
   line-height: 1.45 !important;
 }
 
 .elder .text-xs {
-  font-size: 0.95rem !important;
+  font-size: 1.1rem !important;
   line-height: 1.5 !important;
 }
 
 .elder .text-sm {
-  font-size: 1.05rem !important;
+  font-size: 1.2rem !important;
   line-height: 1.5 !important;
 }
 
 .elder .text-base {
-  font-size: 1.15rem !important;
-  line-height: 1.5 !important;
+  font-size: 1.3rem !important;
+  line-height: 1.45 !important;
 }
 
 .elder .text-lg {
-  font-size: 1.3rem !important;
-  line-height: 1.4 !important;
+  font-size: 1.45rem !important;
+  line-height: 1.35 !important;
 }
 
 .elder .text-xl {
-  font-size: 1.45rem !important;
-  line-height: 1.35 !important;
+  font-size: 1.6rem !important;
+  line-height: 1.3 !important;
 }
 
 /* Higher text & border contrast for aging eyes */
@@ -154,8 +154,10 @@ html.elder body {
 .elder input[type="number"],
 .elder input[type="password"],
 .elder input[type="url"],
-.elder select {
-  min-height: 2.75rem;
+.elder select,
+.elder textarea {
+  min-height: 3rem;
+  font-size: 1.1rem;
 }
 
 /* Print / Save-as-PDF Styles */
