@@ -96,8 +96,29 @@ export function formatRecordDetail(r: BabyRecord): string {
     case 'feeding': {
       const parts: string[] = [];
       if (r.subType === 'breast_direct') {
-        if (r.side) parts.push(sideLabel(r.side));
-        if (r.durationMin) parts.push(`${r.durationMin}分钟`);
+        if (r.segments && r.segments.length > 0) {
+          if (r.segments.length === 1) {
+            const seg = r.segments[0];
+            parts.push(
+              `${sideLabel(seg.side)} ${formatTimeHHMM(seg.startTime)}–${formatTimeHHMM(seg.endTime)} · ${seg.durationMin}分钟`,
+            );
+          } else {
+            const segTexts = r.segments.map(
+              (seg) =>
+                `${sideLabel(seg.side)} ${formatTimeHHMM(seg.startTime)}–${formatTimeHHMM(seg.endTime)}(${seg.durationMin}分)`,
+            );
+            const totalMin =
+              r.durationMin || r.segments.reduce((sum, seg) => sum + seg.durationMin, 0);
+            parts.push(`${segTexts.join(' → ')} · 共${totalMin}分钟`);
+          }
+        } else if (r.startTime && r.endTime) {
+          if (r.side) parts.push(sideLabel(r.side));
+          parts.push(`${formatTimeHHMM(r.startTime)}–${formatTimeHHMM(r.endTime)}`);
+          if (r.durationMin) parts.push(`${r.durationMin}分钟`);
+        } else {
+          if (r.side) parts.push(sideLabel(r.side));
+          if (r.durationMin) parts.push(`${r.durationMin}分钟`);
+        }
       } else {
         if (r.amountMl) parts.push(`${r.amountMl} ml`);
         if (r.subType === 'pumping' && r.side) parts.push(sideLabel(r.side));

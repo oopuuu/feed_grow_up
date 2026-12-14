@@ -56,6 +56,8 @@ interface TodayPageProps {
   dailyNote: string;
   onSaveDailyNote: (content: string) => Promise<void>;
   activeTimer: ActiveTimer | null;
+  onPauseBreastSide: () => void;
+  onSwitchBreastSide: (side: 'left' | 'right') => void;
   onFinishTimer: () => Promise<void>;
   onCancelTimer: () => void;
   onOpenFeeding: () => void;
@@ -126,6 +128,8 @@ export const TodayPage: React.FC<TodayPageProps> = ({
   dailyNote,
   onSaveDailyNote,
   activeTimer,
+  onPauseBreastSide,
+  onSwitchBreastSide,
   onFinishTimer,
   onCancelTimer,
   onOpenFeeding,
@@ -328,16 +332,119 @@ export const TodayPage: React.FC<TodayPageProps> = ({
       </div>
 
       {/* Active Timer Banner */}
-      {activeTimer && (
+      {activeTimer && activeTimer.type === 'breast_direct' && (
+        <div className="rounded-2xl bg-[#E07A5F] text-white p-3.5 shadow-sm space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Clock
+                className={`w-5 h-5 shrink-0 ${activeTimer.paused ? 'opacity-85' : 'animate-pulse'}`}
+              />
+              <div className="min-w-0">
+                <div className="text-xs font-medium opacity-95">
+                  {activeTimer.paused
+                    ? '本侧已喝完 · 可拍嗝后换边或保存'
+                    : `正在亲喂（${sideLabel(activeTimer.side)}）· ${formatTimeHHMM(activeTimer.startTime)} 开始`}
+                </div>
+                {!activeTimer.paused && (
+                  <div className="text-xl font-bold tabular-nums leading-tight mt-0.5">
+                    {formatTimerClock(activeTimer.startTime, nowTick)}
+                  </div>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onCancelTimer}
+              className="p-2 rounded-xl bg-white/15 hover:bg-white/25 shrink-0"
+              aria-label="取消计时"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {activeTimer.segments && activeTimer.segments.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {activeTimer.segments.map((seg, idx) => (
+                <span
+                  key={`${seg.side}-${seg.startTime}-${idx}`}
+                  className="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-medium tabular-nums"
+                >
+                  {sideLabel(seg.side)} {formatTimeHHMM(seg.startTime)}–{formatTimeHHMM(seg.endTime)} ({seg.durationMin}分)
+                </span>
+              ))}
+            </div>
+          )}
+
+          {(() => {
+            const lastSegSide =
+              activeTimer.segments?.[activeTimer.segments.length - 1]?.side ||
+              activeTimer.side ||
+              'left';
+            const runningSide = activeTimer.side || 'left';
+            const otherSide = (activeTimer.paused ? lastSegSide : runningSide) === 'left' ? 'right' : 'left';
+            const btnBase = elderMode ? 'py-3 px-3 text-sm' : 'py-2 px-2.5 text-xs';
+
+            return activeTimer.paused ? (
+              <div className={`grid gap-2 ${elderMode ? 'grid-cols-1' : 'grid-cols-3'}`}>
+                <button
+                  type="button"
+                  onClick={() => onSwitchBreastSide(otherSide)}
+                  className={`${btnBase} rounded-xl bg-white text-[#C85A3F] font-bold text-center`}
+                >
+                  开始吸{sideLabel(otherSide)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSwitchBreastSide(lastSegSide)}
+                  className={`${btnBase} rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold text-center`}
+                >
+                  再吸{sideLabel(lastSegSide)}
+                </button>
+                <button
+                  type="button"
+                  onClick={onFinishTimer}
+                  className={`${btnBase} rounded-xl bg-stone-900/25 hover:bg-stone-900/35 text-white font-bold inline-flex items-center justify-center gap-1`}
+                >
+                  <Square className="w-3.5 h-3.5 fill-current" />
+                  结束保存
+                </button>
+              </div>
+            ) : (
+              <div className={`grid gap-2 ${elderMode ? 'grid-cols-1' : 'grid-cols-3'}`}>
+                <button
+                  type="button"
+                  onClick={onPauseBreastSide}
+                  className={`${btnBase} rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-center`}
+                >
+                  本侧喝完
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSwitchBreastSide(otherSide)}
+                  className={`${btnBase} rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-center`}
+                >
+                  换{sideLabel(otherSide)}
+                </button>
+                <button
+                  type="button"
+                  onClick={onFinishTimer}
+                  className={`${btnBase} rounded-xl bg-white text-[#C85A3F] font-bold inline-flex items-center justify-center gap-1`}
+                >
+                  <Square className="w-3.5 h-3.5 fill-current" />
+                  结束保存
+                </button>
+              </div>
+            );
+          })()}
+        </div>
+      )}
+
+      {activeTimer && activeTimer.type === 'sleep' && (
         <div className="rounded-2xl bg-[#E07A5F] text-white p-3.5 shadow-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Clock className="w-5 h-5 animate-pulse shrink-0" />
             <div className="min-w-0">
-              <div className="text-xs font-medium opacity-90">
-                {activeTimer.type === 'breast_direct'
-                  ? `正在亲喂（${sideLabel(activeTimer.side)}）`
-                  : '宝宝正在睡眠中'}
-              </div>
+              <div className="text-xs font-medium opacity-90">宝宝正在睡眠中</div>
               <div className="text-xl font-bold tabular-nums leading-tight">
                 {formatTimerClock(activeTimer.startTime, nowTick)}
               </div>

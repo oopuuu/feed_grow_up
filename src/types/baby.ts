@@ -84,11 +84,21 @@ interface BaseRecord {
   note?: string;
 }
 
+export interface BreastFeedingSegment {
+  side: 'left' | 'right';
+  startTime: number;
+  endTime: number;
+  durationMin: number;
+}
+
 export interface FeedingRecord extends BaseRecord {
   type: 'feeding';
   subType: FeedingSubType;
   side?: FeedingSide;
+  startTime?: number;
+  endTime?: number;
   durationMin?: number;
+  segments?: BreastFeedingSegment[];
   amountMl?: number;
   tags?: FeedingTag[];
 }
@@ -156,6 +166,8 @@ export interface ActiveTimer {
   type: 'breast_direct' | 'sleep';
   startTime: number;
   side?: 'left' | 'right';
+  paused?: boolean;
+  segments?: BreastFeedingSegment[];
 }
 
 export interface GuidePrecaution {

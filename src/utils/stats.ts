@@ -4,6 +4,7 @@ import type {
   DiaperRecord,
   FeedingRecord,
   FeedingSide,
+  FeedingSubType,
   GrowthRecord,
   SleepRecord,
 } from '../types/baby';
@@ -34,6 +35,13 @@ export interface StatusSnapshot {
   isSleepingNow: boolean;
   isFeedingNow: boolean;
   awakeSinceTs?: number;
+}
+
+export interface FeedingDefaults {
+  lastSubType?: FeedingSubType;
+  amountBySubType: Partial<Record<Exclude<FeedingSubType, 'breast_direct'>, number>>;
+  lastPumpingSide?: FeedingSide;
+  lastBreastDurationMin?: number;
 }
 
 export interface DailySeriesPoint {
@@ -154,15 +162,74 @@ export function computeStatusSnapshot(
   const isSleepingNow = activeTimer?.type === 'sleep';
   const isFeedingNow = activeTimer?.type === 'breast_direct';
   const awakeSinceTs = !isSleepingNow && lastSleep ? lastSleep.endTime : undefined;
+  const lastBreastSide: FeedingSide | undefined = lastBreastDirect?.segments?.length
+    ? lastBreastDirect.segments[lastBreastDirect.segments.length - 1].side
+    : lastBreastDirect?.side;
 
   return {
     lastFeed,
-    lastBreastSide: lastBreastDirect?.side,
+    lastBreastSide,
     lastDiaper,
     lastSleep,
     isSleepingNow,
     isFeedingNow,
     awakeSinceTs,
+  };
+}
+
+export function computeFeedingDefaults(allRecords: BabyRecord[]): FeedingDefaults {
+  let latestMainFeedTs = -1;
+  let lastSubType: FeedingSubType | undefined;
+
+  const latestAmountTs: Partial<Record<Exclude<FeedingSubType, 'breast_direct'>, number>> = {};
+  const amountBySubType: Partial<Record<Exclude<FeedingSubType, 'breast_direct'>, number>> = {};
+
+  let latestPumpingSideTs = -1;
+  let lastPumpingSide: FeedingSide | undefined;
+
+  let latestBreastTs = -1;
+  let lastBreastDurationMin: number | undefined;
+
+  for (const r of allRecords) {
+    if (r.type !== 'feeding') continue;
+
+    if (r.subType === 'breast_direct' || r.subType === 'breast_bottle' || r.subType === 'formula') {
+      if (r.timestamp > latestMainFeedTs) {
+        latestMainFeedTs = r.timestamp;
+        lastSubType = r.subType;
+      }
+    }
+
+    if (r.subType === 'breast_direct') {
+      if (r.timestamp > latestBreastTs) {
+        const rawDuration = r.segments?.length
+          ? r.segments[r.segments.length - 1].durationMin
+          : r.durationMin;
+        if (typeof rawDuration === 'number' && rawDuration > 0) {
+          latestBreastTs = r.timestamp;
+          lastBreastDurationMin = Math.min(60, Math.max(5, rawDuration));
+        }
+      }
+    } else {
+      if (typeof r.amountMl === 'number' && r.amountMl > 0) {
+        const prevTs = latestAmountTs[r.subType] ?? -1;
+        if (r.timestamp > prevTs) {
+          latestAmountTs[r.subType] = r.timestamp;
+          amountBySubType[r.subType] = r.amountMl;
+        }
+      }
+      if (r.subType === 'pumping' && r.side && r.timestamp > latestPumpingSideTs) {
+        latestPumpingSideTs = r.timestamp;
+        lastPumpingSide = r.side;
+      }
+    }
+  }
+
+  return {
+    lastSubType,
+    amountBySubType,
+    lastPumpingSide,
+    lastBreastDurationMin,
   };
 }
 

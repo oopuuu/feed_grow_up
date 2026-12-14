@@ -52,6 +52,7 @@ import {
   AppSettings,
   BabyProfile,
   BabyRecord,
+  BreastFeedingSegment,
   CareRecord,
   DailyNote,
   DEFAULT_SETTINGS,
@@ -65,7 +66,12 @@ import {
   ThemePreference,
 } from './types/baby';
 import { calcBabyAge } from './utils/age';
-import { computeSleepDurationMinutes, computeStatusSnapshot } from './utils/stats';
+import {
+  computeFeedingDefaults,
+  computeSleepDurationMinutes,
+  computeStatusSnapshot,
+  sideLabel,
+} from './utils/stats';
 import { createRecordId, formatTimeHHMM, toDateKey } from './utils/time';
 
 type NavTab = 'today' | 'guide' | 'stats' | 'settings';
@@ -405,6 +411,8 @@ export function App() {
     [allRecords, activeTimer],
   );
 
+  const feedingDefaults = useMemo(() => computeFeedingDefaults(allRecords), [allRecords]);
+
   const dispatchSyncOp = useCallback(
     async (op: PendingSyncOpPayload) => {
       if (!nasSeenRef.current) return;
@@ -496,11 +504,59 @@ export function App() {
       type: 'breast_direct',
       startTime: Date.now(),
       side,
+      paused: false,
+      segments: [],
     };
     saveActiveTimer(timer);
     setActiveTimer(timer);
-    showToast('已开始亲喂计时');
+    showToast(`已开始${sideLabel(side)}亲喂计时`);
     dispatchSyncOp({ kind: 'save_timer', timer });
+  };
+
+  const handlePauseBreastSide = () => {
+    if (!activeTimer || activeTimer.type !== 'breast_direct' || activeTimer.paused) return;
+    const now = Date.now();
+    const seg: BreastFeedingSegment = {
+      side: activeTimer.side || 'left',
+      startTime: activeTimer.startTime,
+      endTime: now,
+      durationMin: Math.max(1, Math.round((now - activeTimer.startTime) / 60000)),
+    };
+    const nextTimer: ActiveTimer = {
+      ...activeTimer,
+      paused: true,
+      segments: [...(activeTimer.segments || []), seg],
+    };
+    saveActiveTimer(nextTimer);
+    setActiveTimer(nextTimer);
+    showToast(`已记录${sideLabel(seg.side)}喝完（${seg.durationMin}分钟）`);
+    dispatchSyncOp({ kind: 'save_timer', timer: nextTimer });
+  };
+
+  const handleSwitchBreastSide = (nextSide: 'left' | 'right') => {
+    if (!activeTimer || activeTimer.type !== 'breast_direct') return;
+    const now = Date.now();
+    let nextSegments = activeTimer.segments || [];
+    if (!activeTimer.paused) {
+      const seg: BreastFeedingSegment = {
+        side: activeTimer.side || 'left',
+        startTime: activeTimer.startTime,
+        endTime: now,
+        durationMin: Math.max(1, Math.round((now - activeTimer.startTime) / 60000)),
+      };
+      nextSegments = [...nextSegments, seg];
+    }
+    const nextTimer: ActiveTimer = {
+      type: 'breast_direct',
+      side: nextSide,
+      startTime: now,
+      paused: false,
+      segments: nextSegments,
+    };
+    saveActiveTimer(nextTimer);
+    setActiveTimer(nextTimer);
+    showToast(`已开始${sideLabel(nextSide)}亲喂计时`);
+    dispatchSyncOp({ kind: 'save_timer', timer: nextTimer });
   };
 
   const handleStartSleepTimer = () => {
@@ -518,17 +574,36 @@ export function App() {
     if (!activeTimer) return;
     const now = Date.now();
     if (activeTimer.type === 'breast_direct') {
-      const durationMin = Math.max(1, Math.round((now - activeTimer.startTime) / 60000));
-      const rec: FeedingRecord = {
-        id: createRecordId('feed'),
-        type: 'feeding',
-        subType: 'breast_direct',
-        side: activeTimer.side || 'left',
-        durationMin,
-        timestamp: activeTimer.startTime,
-        dateKey: toDateKey(activeTimer.startTime),
-      };
-      await handleSaveRecord(rec);
+      let finalSegments = activeTimer.segments || [];
+      if (!activeTimer.paused) {
+        const seg: BreastFeedingSegment = {
+          side: activeTimer.side || 'left',
+          startTime: activeTimer.startTime,
+          endTime: now,
+          durationMin: Math.max(1, Math.round((now - activeTimer.startTime) / 60000)),
+        };
+        finalSegments = [...finalSegments, seg];
+      }
+      if (finalSegments.length > 0) {
+        const firstStart = finalSegments[0].startTime;
+        const lastEnd = finalSegments[finalSegments.length - 1].endTime;
+        const totalDuration = finalSegments.reduce((sum, s) => sum + s.durationMin, 0);
+        const sides = new Set(finalSegments.map((s) => s.side));
+        const resolvedSide = sides.size > 1 ? 'both' : finalSegments[0].side;
+        const rec: FeedingRecord = {
+          id: createRecordId('feed'),
+          type: 'feeding',
+          subType: 'breast_direct',
+          side: resolvedSide,
+          startTime: firstStart,
+          endTime: lastEnd,
+          durationMin: totalDuration,
+          segments: finalSegments,
+          timestamp: firstStart,
+          dateKey: toDateKey(firstStart),
+        };
+        await handleSaveRecord(rec);
+      }
     } else {
       const durationMin = computeSleepDurationMinutes(activeTimer.startTime, now);
       const rec: SleepRecord = {
@@ -731,6 +806,8 @@ export function App() {
               dailyNote={dailyNoteText}
               onSaveDailyNote={handleSaveDailyNote}
               activeTimer={activeTimer}
+              onPauseBreastSide={handlePauseBreastSide}
+              onSwitchBreastSide={handleSwitchBreastSide}
               onFinishTimer={handleFinishTimer}
               onCancelTimer={handleCancelTimer}
               onOpenFeeding={() => {
@@ -872,6 +949,7 @@ export function App() {
           settings={settings}
           defaultFeedingMode={profile.feedingMode}
           lastBreastSide={statusSnapshot.lastBreastSide}
+          feedingDefaults={feedingDefaults}
           editingRecord={editingFeeding}
           activeTimer={activeTimer}
           onStartBreastTimer={handleStartBreastTimer}
@@ -886,6 +964,7 @@ export function App() {
         <DiaperModal
           open={diaperOpen}
           dateKey={dateKey}
+          elderMode={settings.elderMode}
           editingRecord={editingDiaper}
           onSave={handleSaveRecord}
           onDelete={handleDeleteRecord}
