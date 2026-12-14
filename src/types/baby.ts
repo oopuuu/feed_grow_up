@@ -28,6 +28,7 @@ export interface AppSettings {
   supplements: string[];
   guideSource: GuideSourceConfig;
   theme: ThemePreference;
+  elderMode: boolean;
 }
 
 export const DEFAULT_SUPPLEMENTS = ['维生素AD', '维生素D3', '益生菌', 'DHA'];
@@ -56,6 +57,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     aiModel: 'deepseek-chat',
   },
   theme: 'system',
+  elderMode: false,
 };
 
 export type FeedingSubType =

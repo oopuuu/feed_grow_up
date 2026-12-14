@@ -257,3 +257,9 @@ describe('guideService dynamic network fetch', () => {
     expect(cacheRes.guide.headline).toBe(sampleGuide.headline);
   });
 });
+
+describe('elderMode defaults', () => {
+  it('defaults elderMode to false in DEFAULT_SETTINGS', () => {
+    expect(DEFAULT_SETTINGS.elderMode).toBe(false);
+  });
+});

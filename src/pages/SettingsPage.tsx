@@ -5,6 +5,7 @@ import {
   Cloud,
   CloudOff,
   Download,
+  Eye,
   FileSpreadsheet,
   FileText,
   Globe,
@@ -57,6 +58,7 @@ interface SettingsPageProps {
   installPrompt: BeforeInstallPromptEvent | null;
   onUpdateProfile: (profile: BabyProfile) => Promise<void>;
   onUpdateSettings: (settings: AppSettings) => Promise<void>;
+  onToggleElderMode: () => void;
   onExportJsonBackup: () => Promise<ExportBackupPayload>;
   onImportJsonBackup: (payload: ExportBackupPayload) => Promise<void>;
   onClearAll: () => Promise<void>;
@@ -80,6 +82,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   installPrompt,
   onUpdateProfile,
   onUpdateSettings,
+  onToggleElderMode,
   onExportJsonBackup,
   onImportJsonBackup,
   onClearAll,
@@ -557,6 +560,31 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             >
               <Plus className="w-3.5 h-3.5" />
               添加
+            </button>
+          </div>
+        </div>
+
+        <div className="pt-2 border-t border-stone-100 dark:border-stone-800">
+          <div className="rounded-2xl bg-stone-50 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-700 p-3.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-stone-800 dark:text-stone-100 flex items-center gap-1.5">
+                <Eye className="w-4 h-4 text-[#E07A5F] shrink-0" />
+                长辈模式（老花眼大字高对比）
+              </div>
+              <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-1 leading-relaxed">
+                放大字体与按钮、提升文字对比度并优化单栏排版（仅对本机生效，不影响其他家人手机）
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onToggleElderMode}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 border transition-colors ${
+                settings.elderMode
+                  ? 'bg-[#E07A5F] border-[#E07A5F] text-white shadow-2xs'
+                  : 'bg-white dark:bg-stone-800 border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200'
+              }`}
+            >
+              {settings.elderMode ? '已开启' : '未开启'}
             </button>
           </div>
         </div>

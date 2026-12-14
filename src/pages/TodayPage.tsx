@@ -8,6 +8,7 @@ import {
   Cloud,
   CloudOff,
   Droplets,
+  Eye,
   HeartPulse,
   Milk,
   Moon,
@@ -65,6 +66,8 @@ interface TodayPageProps {
   onToggleSupplement: (name: string) => Promise<void>;
   onToggleTheme: () => void;
   isDark: boolean;
+  elderMode: boolean;
+  onToggleElderMode: () => void;
   currentGuide: StageGuide | null;
   guideSourceStatus: 'network' | 'cache' | 'loading' | 'error';
   onGoToGuide: () => void;
@@ -133,6 +136,8 @@ export const TodayPage: React.FC<TodayPageProps> = ({
   onToggleSupplement,
   onToggleTheme,
   isDark,
+  elderMode,
+  onToggleElderMode,
   currentGuide,
   guideSourceStatus,
   onGoToGuide,
@@ -214,7 +219,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Header */}
-      <header className="flex items-center justify-between gap-2">
+      <header className={`flex items-center justify-between gap-2 ${elderMode ? 'flex-wrap' : ''}`}>
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-[#FCECE6] dark:bg-[#E07A5F]/20 flex items-center justify-center text-[#E07A5F] shrink-0">
             <Baby className="w-5 h-5" />
@@ -266,6 +271,20 @@ export const TodayPage: React.FC<TodayPageProps> = ({
               </span>
             </button>
           )}
+          <button
+            type="button"
+            onClick={onToggleElderMode}
+            aria-label="切换长辈大字模式"
+            title={elderMode ? '关闭长辈大字模式' : '开启长辈大字模式（适合老花眼）'}
+            className={`h-9 px-2.5 rounded-2xl border text-xs font-bold inline-flex items-center gap-1 shadow-2xs shrink-0 transition-colors ${
+              elderMode
+                ? 'bg-[#FCECE6] dark:bg-[#E07A5F]/25 border-[#E07A5F] text-[#C85A3F] dark:text-[#F4A28C]'
+                : 'bg-white dark:bg-[#1E1E24] border-stone-200/80 dark:border-stone-800 text-stone-600 dark:text-stone-300'
+            }`}
+          >
+            <Eye className="w-4 h-4" />
+            <span>{elderMode ? '大字开' : '大字'}</span>
+          </button>
           <button
             type="button"
             onClick={onToggleTheme}
@@ -346,63 +365,114 @@ export const TodayPage: React.FC<TodayPageProps> = ({
       )}
 
       {/* Time Since Last Snapshot */}
-      <div className="grid grid-cols-3 gap-2">
-        <div className="rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 p-3">
-          <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次喂奶</div>
-          <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5 truncate">
+      <div className={`grid gap-2 ${elderMode ? 'grid-cols-1 gap-2.5' : 'grid-cols-3'}`}>
+        <div
+          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
+            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
+          }`}
+        >
+          <div className={elderMode ? 'min-w-0' : ''}>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次喂奶</div>
+            {elderMode && (
+              <div className="text-[10px] text-[#E07A5F] mt-0.5">
+                {snapshot.lastBreastSide
+                  ? `上次亲喂${sideLabel(snapshot.lastBreastSide)}`
+                  : snapshot.lastFeed
+                    ? formatRecordTypeLabel(snapshot.lastFeed)
+                    : '点击下方快记'}
+              </div>
+            )}
+          </div>
+          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
             {snapshot.lastFeed ? formatElapsedSince(snapshot.lastFeed.timestamp, nowTick) : '暂无'}
           </div>
-          <div className="text-[10px] text-[#E07A5F] mt-0.5 truncate">
-            {snapshot.lastBreastSide
-              ? `上次亲喂${sideLabel(snapshot.lastBreastSide)}`
-              : snapshot.lastFeed
-                ? formatRecordTypeLabel(snapshot.lastFeed)
-                : '点击下方快记'}
-          </div>
+          {!elderMode && (
+            <div className="text-[10px] text-[#E07A5F] mt-0.5 truncate">
+              {snapshot.lastBreastSide
+                ? `上次亲喂${sideLabel(snapshot.lastBreastSide)}`
+                : snapshot.lastFeed
+                  ? formatRecordTypeLabel(snapshot.lastFeed)
+                  : '点击下方快记'}
+            </div>
+          )}
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 p-3">
-          <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次尿布</div>
-          <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5 truncate">
+        <div
+          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
+            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
+          }`}
+        >
+          <div className={elderMode ? 'min-w-0' : ''}>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次尿布</div>
+            {elderMode && (
+              <div className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5">
+                {snapshot.lastDiaper
+                  ? snapshot.lastDiaper.diaperType === 'pee'
+                    ? '小便'
+                    : snapshot.lastDiaper.diaperType === 'poop'
+                      ? '大便'
+                      : '大小便都有'
+                  : '等待记录'}
+              </div>
+            )}
+          </div>
+          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
             {snapshot.lastDiaper ? formatElapsedSince(snapshot.lastDiaper.timestamp, nowTick) : '暂无'}
           </div>
-          <div className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5 truncate">
-            {snapshot.lastDiaper
-              ? snapshot.lastDiaper.diaperType === 'pee'
-                ? '小便'
-                : snapshot.lastDiaper.diaperType === 'poop'
-                  ? '大便'
-                  : '大小便都有'
-              : '等待记录'}
-          </div>
+          {!elderMode && (
+            <div className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5 truncate">
+              {snapshot.lastDiaper
+                ? snapshot.lastDiaper.diaperType === 'pee'
+                  ? '小便'
+                  : snapshot.lastDiaper.diaperType === 'poop'
+                    ? '大便'
+                    : '大小便都有'
+                : '等待记录'}
+            </div>
+          )}
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 p-3">
-          <div className="text-[11px] text-stone-500 dark:text-stone-400">
-            {snapshot.isSleepingNow ? '已睡时长' : '已清醒'}
+        <div
+          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
+            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
+          }`}
+        >
+          <div className={elderMode ? 'min-w-0' : ''}>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">
+              {snapshot.isSleepingNow ? '已睡时长' : '已清醒'}
+            </div>
+            {elderMode && (
+              <div className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5">
+                {snapshot.isSleepingNow ? '睡眠计时中' : '留意困倦信号'}
+              </div>
+            )}
           </div>
-          <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5 truncate">
+          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
             {snapshot.isSleepingNow && activeTimer
               ? formatElapsedSince(activeTimer.startTime, nowTick).replace('前', '')
               : snapshot.awakeSinceTs
                 ? formatElapsedSince(snapshot.awakeSinceTs, nowTick).replace('前', '')
                 : '暂无'}
           </div>
-          <div className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5 truncate">
-            {snapshot.isSleepingNow ? '睡眠计时中' : '留意困倦信号'}
-          </div>
+          {!elderMode && (
+            <div className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5 truncate">
+              {snapshot.isSleepingNow ? '睡眠计时中' : '留意困倦信号'}
+            </div>
+          )}
         </div>
       </div>
 
       {/* 4 Big Single-Hand Quick Action Buttons */}
-      <div className={`grid gap-2.5 ${settings.enableSolids ? 'grid-cols-5' : 'grid-cols-4'}`}>
+      <div className={`grid ${elderMode ? 'grid-cols-2 gap-3' : settings.enableSolids ? 'grid-cols-5 gap-2.5' : 'grid-cols-4 gap-2.5'}`}>
         <button
           type="button"
           onClick={onOpenFeeding}
-          className="rounded-2xl bg-[#FCECE6] dark:bg-[#E07A5F]/20 border border-[#E07A5F]/30 py-3 px-1.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+          className={`rounded-2xl bg-[#FCECE6] dark:bg-[#E07A5F]/20 border border-[#E07A5F]/30 flex flex-col items-center gap-1.5 active:scale-95 transition-transform ${
+            elderMode ? 'py-4 px-3 gap-2' : 'py-3 px-1.5'
+          }`}
         >
-          <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-[#E07A5F] shadow-2xs">
-            <Milk className="w-5 h-5" />
+          <div className={`rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-[#E07A5F] shadow-2xs ${elderMode ? 'w-11 h-11' : 'w-9 h-9'}`}>
+            <Milk className={elderMode ? 'w-6 h-6' : 'w-5 h-5'} />
           </div>
           <span className="text-xs font-bold text-stone-800 dark:text-stone-100">记喂奶</span>
         </button>
@@ -410,10 +480,12 @@ export const TodayPage: React.FC<TodayPageProps> = ({
         <button
           type="button"
           onClick={onOpenDiaper}
-          className="rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-300/40 dark:border-sky-800 py-3 px-1.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+          className={`rounded-2xl bg-sky-50 dark:bg-sky-950/50 border border-sky-300/40 dark:border-sky-800 flex flex-col items-center gap-1.5 active:scale-95 transition-transform ${
+            elderMode ? 'py-4 px-3 gap-2' : 'py-3 px-1.5'
+          }`}
         >
-          <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-sky-500 shadow-2xs">
-            <Droplets className="w-5 h-5" />
+          <div className={`rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-sky-500 shadow-2xs ${elderMode ? 'w-11 h-11' : 'w-9 h-9'}`}>
+            <Droplets className={elderMode ? 'w-6 h-6' : 'w-5 h-5'} />
           </div>
           <span className="text-xs font-bold text-stone-800 dark:text-stone-100">记尿布</span>
         </button>
@@ -421,10 +493,12 @@ export const TodayPage: React.FC<TodayPageProps> = ({
         <button
           type="button"
           onClick={onOpenSleep}
-          className="rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-300/40 dark:border-indigo-800 py-3 px-1.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+          className={`rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-300/40 dark:border-indigo-800 flex flex-col items-center gap-1.5 active:scale-95 transition-transform ${
+            elderMode ? 'py-4 px-3 gap-2' : 'py-3 px-1.5'
+          }`}
         >
-          <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-indigo-500 shadow-2xs">
-            <Moon className="w-5 h-5" />
+          <div className={`rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-indigo-500 shadow-2xs ${elderMode ? 'w-11 h-11' : 'w-9 h-9'}`}>
+            <Moon className={elderMode ? 'w-6 h-6' : 'w-5 h-5'} />
           </div>
           <span className="text-xs font-bold text-stone-800 dark:text-stone-100">记睡眠</span>
         </button>
@@ -432,10 +506,12 @@ export const TodayPage: React.FC<TodayPageProps> = ({
         <button
           type="button"
           onClick={() => onOpenCareGrowth('care')}
-          className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/40 dark:border-emerald-800 py-3 px-1.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+          className={`rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300/40 dark:border-emerald-800 flex flex-col items-center gap-1.5 active:scale-95 transition-transform ${
+            elderMode ? 'py-4 px-3 gap-2' : 'py-3 px-1.5'
+          }`}
         >
-          <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-2xs">
-            <HeartPulse className="w-5 h-5" />
+          <div className={`rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-2xs ${elderMode ? 'w-11 h-11' : 'w-9 h-9'}`}>
+            <HeartPulse className={elderMode ? 'w-6 h-6' : 'w-5 h-5'} />
           </div>
           <span className="text-xs font-bold text-stone-800 dark:text-stone-100">护理测量</span>
         </button>
@@ -444,10 +520,12 @@ export const TodayPage: React.FC<TodayPageProps> = ({
           <button
             type="button"
             onClick={() => onOpenCareGrowth('solid')}
-            className="rounded-2xl bg-orange-50 dark:bg-orange-950/50 border border-orange-300/40 dark:border-orange-800 py-3 px-1.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+            className={`rounded-2xl bg-orange-50 dark:bg-orange-950/50 border border-orange-300/40 dark:border-orange-800 flex flex-col items-center gap-1.5 active:scale-95 transition-transform ${
+              elderMode ? 'col-span-2 py-4 px-3 gap-2' : 'py-3 px-1.5'
+            }`}
           >
-            <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-orange-500 shadow-2xs">
-              <Utensils className="w-5 h-5" />
+            <div className={`rounded-xl bg-white dark:bg-[#1E1E24] flex items-center justify-center text-orange-500 shadow-2xs ${elderMode ? 'w-11 h-11' : 'w-9 h-9'}`}>
+              <Utensils className={elderMode ? 'w-6 h-6' : 'w-5 h-5'} />
             </div>
             <span className="text-xs font-bold text-stone-800 dark:text-stone-100">记辅食</span>
           </button>
@@ -490,38 +568,81 @@ export const TodayPage: React.FC<TodayPageProps> = ({
       )}
 
       {/* Day Summary Strip */}
-      <div className="rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 px-4 py-3 grid grid-cols-3 gap-2 text-center">
-        <div>
-          <div className="text-[11px] text-stone-500 dark:text-stone-400">今日奶量/次数</div>
-          <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5">
-            {summary.totalMilkMl > 0 ? `${summary.totalMilkMl} ml` : `${summary.feedingCount} 次`}
-          </div>
-          {summary.totalMilkMl > 0 && (
-            <div className="text-[10px] text-stone-400">
-              共 {summary.feedingCount} 次{summary.breastDirectMinutes > 0 ? ` · 亲喂${summary.breastDirectMinutes}分` : ''}
+      {elderMode ? (
+        <div className="rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 px-4 divide-y divide-stone-200 dark:divide-stone-700">
+          <div className="py-3 flex items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-stone-500 dark:text-stone-400">今日奶量/次数</div>
+            <div className="text-right">
+              <div className="text-base font-bold text-stone-800 dark:text-stone-100">
+                {summary.totalMilkMl > 0 ? `${summary.totalMilkMl} ml` : `${summary.feedingCount} 次`}
+              </div>
+              {summary.totalMilkMl > 0 && (
+                <div className="text-[10px] text-stone-400">
+                  共 {summary.feedingCount} 次{summary.breastDirectMinutes > 0 ? ` · 亲喂${summary.breastDirectMinutes}分` : ''}
+                </div>
+              )}
+              {summary.totalMilkMl === 0 && summary.breastDirectMinutes > 0 && (
+                <div className="text-[10px] text-stone-400">亲喂 {summary.breastDirectMinutes} 分钟</div>
+              )}
             </div>
-          )}
-          {summary.totalMilkMl === 0 && summary.breastDirectMinutes > 0 && (
-            <div className="text-[10px] text-stone-400">亲喂 {summary.breastDirectMinutes} 分钟</div>
-          )}
-        </div>
-        <div className="border-x border-stone-100 dark:border-stone-800">
-          <div className="text-[11px] text-stone-500 dark:text-stone-400">今日尿布</div>
-          <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5">
-            小{summary.peeCount} / 大{summary.poopCount}
           </div>
-          <div className="text-[10px] text-stone-400">
-            合计 {summary.peeCount + summary.poopCount} 次记录
+
+          <div className="py-3 flex items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-stone-500 dark:text-stone-400">今日尿布</div>
+            <div className="text-right">
+              <div className="text-base font-bold text-stone-800 dark:text-stone-100">
+                小{summary.peeCount} / 大{summary.poopCount}
+              </div>
+              <div className="text-[10px] text-stone-400">
+                合计 {summary.peeCount + summary.poopCount} 次记录
+              </div>
+            </div>
+          </div>
+
+          <div className="py-3 flex items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-stone-500 dark:text-stone-400">今日睡眠</div>
+            <div className="text-right">
+              <div className="text-base font-bold text-stone-800 dark:text-stone-100">
+                {summary.sleepMinutes > 0 ? formatDurationMin(summary.sleepMinutes) : '0 分钟'}
+              </div>
+              <div className="text-[10px] text-stone-400">共 {summary.sleepCount} 段</div>
+            </div>
           </div>
         </div>
-        <div>
-          <div className="text-[11px] text-stone-500 dark:text-stone-400">今日睡眠</div>
-          <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5">
-            {summary.sleepMinutes > 0 ? formatDurationMin(summary.sleepMinutes) : '0 分钟'}
+      ) : (
+        <div className="rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 px-4 py-3 grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">今日奶量/次数</div>
+            <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5">
+              {summary.totalMilkMl > 0 ? `${summary.totalMilkMl} ml` : `${summary.feedingCount} 次`}
+            </div>
+            {summary.totalMilkMl > 0 && (
+              <div className="text-[10px] text-stone-400">
+                共 {summary.feedingCount} 次{summary.breastDirectMinutes > 0 ? ` · 亲喂${summary.breastDirectMinutes}分` : ''}
+              </div>
+            )}
+            {summary.totalMilkMl === 0 && summary.breastDirectMinutes > 0 && (
+              <div className="text-[10px] text-stone-400">亲喂 {summary.breastDirectMinutes} 分钟</div>
+            )}
           </div>
-          <div className="text-[10px] text-stone-400">共 {summary.sleepCount} 段</div>
+          <div className="border-x border-stone-100 dark:border-stone-800">
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">今日尿布</div>
+            <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5">
+              小{summary.peeCount} / 大{summary.poopCount}
+            </div>
+            <div className="text-[10px] text-stone-400">
+              合计 {summary.peeCount + summary.poopCount} 次记录
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">今日睡眠</div>
+            <div className="text-sm font-bold text-stone-800 dark:text-stone-100 mt-0.5">
+              {summary.sleepMinutes > 0 ? formatDurationMin(summary.sleepMinutes) : '0 分钟'}
+            </div>
+            <div className="text-[10px] text-stone-400">共 {summary.sleepCount} 段</div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Current Stage Dynamic Guide Highlight */}
       <button
@@ -614,7 +735,7 @@ export const TodayPage: React.FC<TodayPageProps> = ({
                       {formatTimeHHMM(rec.timestamp)}
                     </span>
                   </div>
-                  <p className="text-xs text-stone-600 dark:text-stone-300 mt-0.5 truncate">
+                  <p className={`text-xs text-stone-600 dark:text-stone-300 mt-0.5 ${elderMode ? 'leading-relaxed break-words' : 'truncate'}`}>
                     {formatRecordDetail(rec)}
                   </p>
                 </div>

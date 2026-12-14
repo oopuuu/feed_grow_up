@@ -23,6 +23,7 @@ const KEY_PROFILE = 'profile';
 const KEY_SETTINGS = 'settings';
 const LS_ACTIVE_TIMER = 'baby_active_timer';
 const LS_THEME = 'baby_theme';
+const LS_ELDER_MODE = 'baby_elder_mode';
 const LS_PASSCODE = 'baby_nas_passcode';
 
 export type PendingSyncOpPayload =
@@ -119,7 +120,13 @@ export async function getSettings(): Promise<AppSettings> {
   const row = await reqToPromise<{ key: string; value: Partial<AppSettings> } | undefined>(
     tx.objectStore(STORE_META).get(KEY_SETTINGS),
   );
-  if (!row) return { ...DEFAULT_SETTINGS, guideSource: { ...DEFAULT_SETTINGS.guideSource } };
+  if (!row) {
+    return {
+      ...DEFAULT_SETTINGS,
+      guideSource: { ...DEFAULT_SETTINGS.guideSource },
+      elderMode: getStoredElderMode(),
+    };
+  }
   return {
     ...DEFAULT_SETTINGS,
     ...row.value,
@@ -128,6 +135,7 @@ export async function getSettings(): Promise<AppSettings> {
       ...DEFAULT_SETTINGS.guideSource,
       ...(row.value.guideSource ?? {}),
     },
+    elderMode: row.value.elderMode ?? getStoredElderMode(),
   };
 }
 
@@ -137,6 +145,7 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
   tx.objectStore(STORE_META).put({ key: KEY_SETTINGS, value: settings });
   await txDone(tx);
   syncThemeToStorage(settings.theme);
+  syncElderModeToStorage(Boolean(settings.elderMode));
 }
 
 export function syncThemeToStorage(theme: ThemePreference): void {
@@ -155,6 +164,23 @@ export function getStoredTheme(): ThemePreference {
     // ignore
   }
   return 'system';
+}
+
+export function syncElderModeToStorage(enabled: boolean): void {
+  try {
+    localStorage.setItem(LS_ELDER_MODE, enabled ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getStoredElderMode(): boolean {
+  try {
+    const val = localStorage.getItem(LS_ELDER_MODE);
+    return val === '1' || val === 'true';
+  } catch {
+    return false;
+  }
 }
 
 export function getStoredPasscode(): string {
@@ -321,6 +347,7 @@ export async function importAllData(payload: ExportBackupPayload): Promise<void>
   if (payload.settings) {
     metaStore.put({ key: KEY_SETTINGS, value: payload.settings });
     syncThemeToStorage(payload.settings.theme);
+    syncElderModeToStorage(Boolean(payload.settings.elderMode ?? getStoredElderMode()));
   }
   for (const r of payload.records || []) {
     recStore.put(r);
@@ -371,6 +398,7 @@ export async function clearPendingOps(): Promise<void> {
 
 export async function replaceLocalMirror(state: ServerStateSnapshot): Promise<AppSettings> {
   const localTheme = getStoredTheme();
+  const localElderMode = getStoredElderMode();
   const mergedSettings: AppSettings = {
     ...DEFAULT_SETTINGS,
     ...(state.settings || {}),
@@ -380,6 +408,7 @@ export async function replaceLocalMirror(state: ServerStateSnapshot): Promise<Ap
       ...(state.settings?.guideSource ?? {}),
     },
     theme: localTheme,
+    elderMode: localElderMode,
   };
 
   const db = await openDb();

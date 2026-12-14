@@ -7,6 +7,7 @@ import { formatDurationMin, toDateKey } from '../utils/time';
 interface StatsPageProps {
   profile: BabyProfile;
   allRecords: BabyRecord[];
+  elderMode?: boolean;
 }
 
 interface BarChartProps {
@@ -15,6 +16,7 @@ interface BarChartProps {
   barFill: string;
   unit: string;
   emptyText: string;
+  elderMode?: boolean;
 }
 
 const SimpleBarChart: React.FC<BarChartProps> = ({
@@ -22,6 +24,7 @@ const SimpleBarChart: React.FC<BarChartProps> = ({
   barFill,
   unit,
   emptyText,
+  elderMode = false,
 }) => {
   const maxVal = Math.max(...items.map((i) => i.value), 0);
   if (maxVal === 0) {
@@ -41,7 +44,7 @@ const SimpleBarChart: React.FC<BarChartProps> = ({
   const barW = Math.max(4, Math.min(20, step * 0.6));
 
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-32 overflow-visible">
+    <svg viewBox={`0 0 ${width} ${height}`} className={`w-full overflow-visible ${elderMode ? 'h-40' : 'h-32'}`}>
       <line
         x1={0}
         y1={height - padBottom}
@@ -73,7 +76,11 @@ const SimpleBarChart: React.FC<BarChartProps> = ({
                 x={x + barW / 2}
                 y={Math.max(10, y - 3)}
                 textAnchor="middle"
-                className="fill-stone-500 dark:fill-stone-400 text-[8px]"
+                className={
+                  elderMode
+                    ? 'fill-stone-700 dark:fill-stone-200 text-[10px] font-semibold'
+                    : 'fill-stone-500 dark:fill-stone-400 text-[8px]'
+                }
               >
                 {item.value}
               </text>
@@ -83,7 +90,11 @@ const SimpleBarChart: React.FC<BarChartProps> = ({
                 x={x + barW / 2}
                 y={height - 4}
                 textAnchor="middle"
-                className="fill-stone-400 text-[8px]"
+                className={
+                  elderMode
+                    ? 'fill-stone-700 dark:fill-stone-200 text-[10px] font-semibold'
+                    : 'fill-stone-400 text-[8px]'
+                }
               >
                 {item.label}
               </text>
@@ -95,7 +106,7 @@ const SimpleBarChart: React.FC<BarChartProps> = ({
   );
 };
 
-export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => {
+export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords, elderMode = false }) => {
   const [rangeDays, setRangeDays] = useState<7 | 30>(7);
   const todayKey = toDateKey(new Date());
 
@@ -167,6 +178,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => 
           barFill="#E07A5F"
           unit=" ml"
           emptyText="近阶段暂无瓶喂/配方奶奶量记录"
+          elderMode={elderMode}
         />
       </section>
 
@@ -190,6 +202,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => 
           barFill="#6366F1"
           unit=" 小时"
           emptyText="近阶段暂无睡眠时长记录"
+          elderMode={elderMode}
         />
       </section>
 
@@ -214,7 +227,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => 
             近阶段暂无换尿布记录
           </div>
         ) : (
-          <svg viewBox="0 0 320 112" className="w-full h-32 overflow-visible">
+          <svg viewBox="0 0 320 112" className={`w-full overflow-visible ${elderMode ? 'h-40' : 'h-32'}`}>
             <line
               x1={0}
               y1={94}
@@ -257,7 +270,11 @@ export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => 
                         x={cx}
                         y={108}
                         textAnchor="middle"
-                        className="fill-stone-400 text-[8px]"
+                        className={
+                          elderMode
+                            ? 'fill-stone-700 dark:fill-stone-200 text-[10px] font-semibold'
+                            : 'fill-stone-400 text-[8px]'
+                        }
                       >
                         {d.label}
                       </text>
@@ -283,7 +300,7 @@ export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => 
         {weightPoints.length >= 2 && (
           <div className="space-y-1">
             <div className="text-[11px] text-stone-500 dark:text-stone-400">体重变化 (kg)</div>
-            <svg viewBox="0 0 320 96" className="w-full h-24 overflow-visible">
+            <svg viewBox="0 0 320 96" className={`w-full overflow-visible ${elderMode ? 'h-32' : 'h-24'}`}>
               {(() => {
                 const vals = weightPoints.map((p) => p.weightKg!);
                 const minV = Math.min(...vals);
@@ -312,7 +329,11 @@ export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => 
                           x={c.x}
                           y={c.y - 7}
                           textAnchor="middle"
-                          className="fill-stone-600 dark:fill-stone-300 text-[8px] font-semibold"
+                          className={
+                            elderMode
+                              ? 'fill-stone-700 dark:fill-stone-200 text-[10px] font-semibold'
+                              : 'fill-stone-600 dark:fill-stone-300 text-[8px] font-semibold'
+                          }
                         >
                           {c.val}
                         </text>
@@ -320,7 +341,11 @@ export const StatsPage: React.FC<StatsPageProps> = ({ profile, allRecords }) => 
                           x={c.x}
                           y={92}
                           textAnchor="middle"
-                          className="fill-stone-400 text-[8px]"
+                          className={
+                            elderMode
+                              ? 'fill-stone-700 dark:fill-stone-200 text-[10px] font-semibold'
+                              : 'fill-stone-400 text-[8px]'
+                          }
                         >
                           {c.label}
                         </text>

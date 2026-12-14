@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Baby, Check, Heart, Sparkles } from 'lucide-react';
+import { Baby, Check, Eye, Heart, Sparkles } from 'lucide-react';
 import {
   BabyProfile,
   DEFAULT_SUPPLEMENTS,
@@ -10,9 +10,15 @@ import { createRecordId, shiftDateKey, toDateKey } from '../utils/time';
 
 interface OnboardingProps {
   onComplete: (profile: BabyProfile, supplements: string[]) => Promise<void>;
+  elderMode?: boolean;
+  onToggleElderMode?: () => void;
 }
 
-export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
+export const Onboarding: React.FC<OnboardingProps> = ({
+  onComplete,
+  elderMode = false,
+  onToggleElderMode,
+}) => {
   // Default to ~1 month ago so parents of a 1-month-old can adjust in seconds
   const defaultBirthDate = shiftDateKey(toDateKey(new Date()), -30);
 
@@ -62,18 +68,34 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
   return (
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#141418] px-4 py-8 flex items-center justify-center">
       <div className="w-full max-w-md bg-white dark:bg-[#1E1E24] rounded-3xl shadow-sm border border-stone-200/80 dark:border-stone-800 p-6 sm:p-7">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#FCECE6] dark:bg-[#E07A5F]/20 flex items-center justify-center text-[#E07A5F]">
-            <Baby className="w-6 h-6" />
+        <div className="flex items-start justify-between gap-3 mb-5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#FCECE6] dark:bg-[#E07A5F]/20 flex items-center justify-center text-[#E07A5F] shrink-0">
+              <Baby className="w-6 h-6" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100">
+                欢迎使用 · 宝宝成长记
+              </h1>
+              <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                1 分钟建立宝宝档案，开启科学喂养与护理记录
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-stone-800 dark:text-stone-100">
-              欢迎使用 · 宝宝成长记
-            </h1>
-            <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
-              1 分钟建立宝宝档案，开启科学喂养与护理记录
-            </p>
-          </div>
+          {onToggleElderMode && (
+            <button
+              type="button"
+              onClick={onToggleElderMode}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold border inline-flex items-center gap-1 shrink-0 transition-colors ${
+                elderMode
+                  ? 'bg-[#FCECE6] dark:bg-[#E07A5F]/25 border-[#E07A5F] text-[#C85A3F] dark:text-[#F4A28C]'
+                  : 'bg-stone-50 dark:bg-stone-900 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>{elderMode ? '大字开' : '大字模式'}</span>
+            </button>
+          )}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

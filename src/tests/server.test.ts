@@ -110,6 +110,7 @@ describe('NAS SQLite backend & multi-device sync server', () => {
         enableSolids: false,
         supplements: ['维生素D3'],
         theme: 'dark',
+        elderMode: true,
       }),
     });
     expect(putSettings.status).toBe(200);
@@ -167,6 +168,7 @@ describe('NAS SQLite backend & multi-device sync server', () => {
     const batchState = await batchRes.json();
     expect(batchState.records).toHaveLength(2);
     expect(batchState.settings.theme).toBeUndefined();
+    expect(batchState.settings.elderMode).toBeUndefined();
     expect(batchState.activeTimer).toEqual({ type: 'sleep', startTime: 4000 });
 
     // 5. Restart server on same dataDir to verify SQLite persistence

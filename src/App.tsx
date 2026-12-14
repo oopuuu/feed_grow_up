@@ -28,6 +28,7 @@ import {
   saveSettings,
   saveStoredPasscode,
   ServerStateSnapshot,
+  syncElderModeToStorage,
   syncThemeToStorage,
 } from './db/database';
 import { GuidePage } from './pages/GuidePage';
@@ -150,6 +151,7 @@ export function App() {
     setAllRecords(loadedRecords);
     setAllDailyNotes(loadedNotes);
     syncThemeToStorage(loadedSettings.theme);
+    syncElderModeToStorage(Boolean(loadedSettings.elderMode));
     if (loadedProfile) {
       const age = calcBabyAge(loadedProfile.birthDate, new Date());
       setSelectedGuideMonth(age.stageMonth);
@@ -325,6 +327,11 @@ export function App() {
     return () => media.removeEventListener('change', apply);
   }, [settings.theme]);
 
+  // Apply elder mode class on root html element
+  useEffect(() => {
+    document.documentElement.classList.toggle('elder', Boolean(settings.elderMode));
+  }, [settings.elderMode]);
+
   // Dynamic network fetch for stage guide (both current home stage & selected guide tab stage)
   const loadGuide = useCallback(
     async (monthKey: number, forceRefresh = false) => {
@@ -429,6 +436,7 @@ export function App() {
       ...DEFAULT_SETTINGS,
       supplements,
       theme: settings.theme,
+      elderMode: settings.elderMode,
     };
     await saveProfile(newProfile);
     await saveSettings(nextSettings);
@@ -568,6 +576,15 @@ export function App() {
     setSettings(nextSettings);
   };
 
+  const handleToggleElderMode = async () => {
+    const nextEnabled = !settings.elderMode;
+    const nextSettings: AppSettings = { ...settings, elderMode: nextEnabled };
+    // Elder mode stays local to each phone/device
+    await saveSettings(nextSettings);
+    setSettings(nextSettings);
+    showToast(nextEnabled ? '已开启长辈大字模式' : '已切换回标准模式');
+  };
+
   const handleEditRecord = (r: BabyRecord) => {
     if (r.type === 'feeding') {
       setEditingFeeding(r);
@@ -614,7 +631,11 @@ export function App() {
       }
     }
     setProfile(null);
-    setSettings(DEFAULT_SETTINGS);
+    setSettings({
+      ...DEFAULT_SETTINGS,
+      theme: settings.theme,
+      elderMode: settings.elderMode,
+    });
     setAllRecords([]);
     setAllDailyNotes([]);
     setActiveTimer(null);
@@ -680,7 +701,13 @@ export function App() {
   }
 
   if (!profile) {
-    return <Onboarding onComplete={handleOnboardingComplete} />;
+    return (
+      <Onboarding
+        onComplete={handleOnboardingComplete}
+        elderMode={settings.elderMode}
+        onToggleElderMode={handleToggleElderMode}
+      />
+    );
   }
 
   const homeGuideSourceStatus: 'network' | 'cache' | 'loading' | 'error' = homeGuideLoading
@@ -691,7 +718,7 @@ export function App() {
 
   return (
     <>
-      <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#141418] pb-24 no-print">
+      <div className={`min-h-screen bg-[#FAF9F6] dark:bg-[#141418] no-print ${settings.elderMode ? 'pb-28' : 'pb-24'}`}>
         <main className="max-w-lg mx-auto px-4 pt-safe">
           {tab === 'today' && (
             <TodayPage
@@ -727,6 +754,8 @@ export function App() {
               onToggleSupplement={handleToggleSupplement}
               onToggleTheme={handleToggleTheme}
               isDark={isDark}
+              elderMode={settings.elderMode}
+              onToggleElderMode={handleToggleElderMode}
               currentGuide={homeGuideResult?.guide ?? null}
               guideSourceStatus={homeGuideSourceStatus}
               onGoToGuide={() => {
@@ -757,7 +786,9 @@ export function App() {
             />
           )}
 
-          {tab === 'stats' && <StatsPage profile={profile} allRecords={allRecords} />}
+          {tab === 'stats' && (
+            <StatsPage profile={profile} allRecords={allRecords} elderMode={settings.elderMode} />
+          )}
 
           {tab === 'settings' && (
             <SettingsPage
@@ -768,6 +799,7 @@ export function App() {
               installPrompt={installPrompt}
               onUpdateProfile={handleUpdateProfile}
               onUpdateSettings={handleUpdateSettings}
+              onToggleElderMode={handleToggleElderMode}
               onExportJsonBackup={exportAllData}
               onImportJsonBackup={handleImportJsonBackup}
               onClearAll={handleClearAll}
@@ -789,7 +821,7 @@ export function App() {
 
         {/* Bottom 4-Tab Navigation */}
         <nav className="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#1E1E24]/95 backdrop-blur-md border-t border-stone-200/80 dark:border-stone-800 pb-safe">
-          <div className="max-w-lg mx-auto grid grid-cols-4 h-14">
+          <div className={`max-w-lg mx-auto grid grid-cols-4 ${settings.elderMode ? 'min-h-[4.5rem]' : 'h-14'}`}>
             {(
               [
                 { key: 'today', label: '今日', Icon: CalendarHeart },
@@ -804,13 +836,18 @@ export function App() {
                   key={key}
                   type="button"
                   onClick={() => setTab(key)}
-                  className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                  className={`relative flex flex-col items-center justify-center gap-0.5 font-semibold transition-colors ${
+                    settings.elderMode ? 'text-xs py-1.5' : 'text-[11px]'
+                  } ${
                     active
                       ? 'text-[#E07A5F]'
                       : 'text-stone-400 dark:text-stone-500 hover:text-stone-600'
                   }`}
                 >
-                  <Icon className="w-5 h-5" />
+                  {settings.elderMode && active && (
+                    <span className="absolute top-0 inset-x-5 h-0.5 rounded-full bg-[#E07A5F]" />
+                  )}
+                  <Icon className={settings.elderMode ? 'w-6 h-6' : 'w-5 h-5'} />
                   <span>{label}</span>
                 </button>
               );

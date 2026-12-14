@@ -18,7 +18,7 @@ const DEFAULT_SHARED_SETTINGS = {
 
 function sanitizeSharedSettings(raw) {
   const input = raw && typeof raw === 'object' ? raw : {};
-  const { theme: _ignoredTheme, ...rest } = input;
+  const { theme: _ignoredTheme, elderMode: _ignoredElderMode, ...rest } = input;
   return {
     ...DEFAULT_SHARED_SETTINGS,
     ...rest,

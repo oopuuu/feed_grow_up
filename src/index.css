@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant elder (&:where(.elder, .elder *));
 
 @layer base {
   html {
@@ -68,6 +69,95 @@
   scrollbar-width: none;
 }
 
+/* Elder / Presbyopia Mode (长辈大字高对比模式) */
+html.elder {
+  font-size: 19px;
+}
+
+html.elder body {
+  letter-spacing: 0.015em;
+}
+
+.elder .text-\[10px\],
+.elder .text-\[11px\] {
+  font-size: 0.875rem !important;
+  line-height: 1.45 !important;
+}
+
+.elder .text-xs {
+  font-size: 0.95rem !important;
+  line-height: 1.5 !important;
+}
+
+.elder .text-sm {
+  font-size: 1.05rem !important;
+  line-height: 1.5 !important;
+}
+
+.elder .text-base {
+  font-size: 1.15rem !important;
+  line-height: 1.5 !important;
+}
+
+.elder .text-lg {
+  font-size: 1.3rem !important;
+  line-height: 1.4 !important;
+}
+
+.elder .text-xl {
+  font-size: 1.45rem !important;
+  line-height: 1.35 !important;
+}
+
+/* Higher text & border contrast for aging eyes */
+.elder:not(.dark) .text-stone-400 {
+  color: #57534e !important;
+}
+
+.elder:not(.dark) .text-stone-500 {
+  color: #44403c !important;
+}
+
+.elder:not(.dark) .text-stone-600 {
+  color: #292524 !important;
+}
+
+.elder:not(.dark) .border-stone-200\/70,
+.elder:not(.dark) .border-stone-200\/80,
+.elder:not(.dark) .border-stone-200 {
+  border-color: #c7c2bc !important;
+  border-width: 1.5px;
+}
+
+.elder.dark .text-stone-400 {
+  color: #d6d3d1 !important;
+}
+
+.elder.dark .text-stone-500 {
+  color: #e7e5e4 !important;
+}
+
+.elder.dark .border-stone-800 {
+  border-color: #57534e !important;
+  border-width: 1.5px;
+}
+
+/* Larger interactive controls & anti-misclick targets */
+.elder input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.elder input[type="text"],
+.elder input[type="date"],
+.elder input[type="time"],
+.elder input[type="number"],
+.elder input[type="password"],
+.elder input[type="url"],
+.elder select {
+  min-height: 2.75rem;
+}
+
 /* Print / Save-as-PDF Styles */
 .print-only-sheet {
   display: none;
@@ -77,6 +167,10 @@
   @page {
     size: A4;
     margin: 14mm 12mm;
+  }
+
+  html.elder {
+    font-size: 16px !important;
   }
 
   body {
