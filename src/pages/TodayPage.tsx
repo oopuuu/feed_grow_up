@@ -364,104 +364,6 @@ export const TodayPage: React.FC<TodayPageProps> = ({
         </div>
       )}
 
-      {/* Time Since Last Snapshot */}
-      <div className={`grid gap-2 ${elderMode ? 'grid-cols-1 gap-2.5' : 'grid-cols-3'}`}>
-        <div
-          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
-            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
-          }`}
-        >
-          <div className={elderMode ? 'min-w-0' : ''}>
-            <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次喂奶</div>
-            {elderMode && (
-              <div className="text-[10px] text-[#E07A5F] mt-0.5">
-                {snapshot.lastBreastSide
-                  ? `上次亲喂${sideLabel(snapshot.lastBreastSide)}`
-                  : snapshot.lastFeed
-                    ? formatRecordTypeLabel(snapshot.lastFeed)
-                    : '点击下方快记'}
-              </div>
-            )}
-          </div>
-          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
-            {snapshot.lastFeed ? formatElapsedSince(snapshot.lastFeed.timestamp, nowTick) : '暂无'}
-          </div>
-          {!elderMode && (
-            <div className="text-[10px] text-[#E07A5F] mt-0.5 truncate">
-              {snapshot.lastBreastSide
-                ? `上次亲喂${sideLabel(snapshot.lastBreastSide)}`
-                : snapshot.lastFeed
-                  ? formatRecordTypeLabel(snapshot.lastFeed)
-                  : '点击下方快记'}
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
-            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
-          }`}
-        >
-          <div className={elderMode ? 'min-w-0' : ''}>
-            <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次尿布</div>
-            {elderMode && (
-              <div className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5">
-                {snapshot.lastDiaper
-                  ? snapshot.lastDiaper.diaperType === 'pee'
-                    ? '小便'
-                    : snapshot.lastDiaper.diaperType === 'poop'
-                      ? '大便'
-                      : '大小便都有'
-                  : '等待记录'}
-              </div>
-            )}
-          </div>
-          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
-            {snapshot.lastDiaper ? formatElapsedSince(snapshot.lastDiaper.timestamp, nowTick) : '暂无'}
-          </div>
-          {!elderMode && (
-            <div className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5 truncate">
-              {snapshot.lastDiaper
-                ? snapshot.lastDiaper.diaperType === 'pee'
-                  ? '小便'
-                  : snapshot.lastDiaper.diaperType === 'poop'
-                    ? '大便'
-                    : '大小便都有'
-                : '等待记录'}
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
-            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
-          }`}
-        >
-          <div className={elderMode ? 'min-w-0' : ''}>
-            <div className="text-[11px] text-stone-500 dark:text-stone-400">
-              {snapshot.isSleepingNow ? '已睡时长' : '已清醒'}
-            </div>
-            {elderMode && (
-              <div className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5">
-                {snapshot.isSleepingNow ? '睡眠计时中' : '留意困倦信号'}
-              </div>
-            )}
-          </div>
-          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
-            {snapshot.isSleepingNow && activeTimer
-              ? formatElapsedSince(activeTimer.startTime, nowTick).replace('前', '')
-              : snapshot.awakeSinceTs
-                ? formatElapsedSince(snapshot.awakeSinceTs, nowTick).replace('前', '')
-                : '暂无'}
-          </div>
-          {!elderMode && (
-            <div className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5 truncate">
-              {snapshot.isSleepingNow ? '睡眠计时中' : '留意困倦信号'}
-            </div>
-          )}
-        </div>
-      </div>
-
       {/* 4 Big Single-Hand Quick Action Buttons */}
       <div className={`grid ${elderMode ? 'grid-cols-2 gap-3' : settings.enableSolids ? 'grid-cols-5 gap-2.5' : 'grid-cols-4 gap-2.5'}`}>
         <button
@@ -530,6 +432,104 @@ export const TodayPage: React.FC<TodayPageProps> = ({
             <span className="text-xs font-bold text-stone-800 dark:text-stone-100">记辅食</span>
           </button>
         )}
+      </div>
+
+      {/* Time Since Last Snapshot */}
+      <div className={`grid gap-2 ${elderMode ? 'grid-cols-1 gap-2.5' : 'grid-cols-3'}`}>
+        <div
+          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
+            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
+          }`}
+        >
+          <div className={elderMode ? 'min-w-0' : ''}>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次喂奶</div>
+            {elderMode && (
+              <div className="text-[10px] text-[#E07A5F] mt-0.5">
+                {snapshot.lastBreastSide
+                  ? `上次亲喂${sideLabel(snapshot.lastBreastSide)}`
+                  : snapshot.lastFeed
+                    ? formatRecordTypeLabel(snapshot.lastFeed)
+                    : '点击上方快记'}
+              </div>
+            )}
+          </div>
+          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
+            {snapshot.lastFeed ? formatElapsedSince(snapshot.lastFeed.timestamp, nowTick) : '暂无'}
+          </div>
+          {!elderMode && (
+            <div className="text-[10px] text-[#E07A5F] mt-0.5 truncate">
+              {snapshot.lastBreastSide
+                ? `上次亲喂${sideLabel(snapshot.lastBreastSide)}`
+                : snapshot.lastFeed
+                  ? formatRecordTypeLabel(snapshot.lastFeed)
+                  : '点击上方快记'}
+            </div>
+          )}
+        </div>
+
+        <div
+          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
+            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
+          }`}
+        >
+          <div className={elderMode ? 'min-w-0' : ''}>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">距上次尿布</div>
+            {elderMode && (
+              <div className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5">
+                {snapshot.lastDiaper
+                  ? snapshot.lastDiaper.diaperType === 'pee'
+                    ? '小便'
+                    : snapshot.lastDiaper.diaperType === 'poop'
+                      ? '大便'
+                      : '大小便都有'
+                  : '等待记录'}
+              </div>
+            )}
+          </div>
+          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
+            {snapshot.lastDiaper ? formatElapsedSince(snapshot.lastDiaper.timestamp, nowTick) : '暂无'}
+          </div>
+          {!elderMode && (
+            <div className="text-[10px] text-sky-600 dark:text-sky-400 mt-0.5 truncate">
+              {snapshot.lastDiaper
+                ? snapshot.lastDiaper.diaperType === 'pee'
+                  ? '小便'
+                  : snapshot.lastDiaper.diaperType === 'poop'
+                    ? '大便'
+                    : '大小便都有'
+                : '等待记录'}
+            </div>
+          )}
+        </div>
+
+        <div
+          className={`rounded-2xl bg-white dark:bg-[#1E1E24] border border-stone-200/70 dark:border-stone-800 ${
+            elderMode ? 'px-4 py-3.5 flex items-center justify-between gap-3' : 'p-3'
+          }`}
+        >
+          <div className={elderMode ? 'min-w-0' : ''}>
+            <div className="text-[11px] text-stone-500 dark:text-stone-400">
+              {snapshot.isSleepingNow ? '已睡时长' : '已清醒'}
+            </div>
+            {elderMode && (
+              <div className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5">
+                {snapshot.isSleepingNow ? '睡眠计时中' : '留意困倦信号'}
+              </div>
+            )}
+          </div>
+          <div className={`font-bold text-stone-800 dark:text-stone-100 ${elderMode ? 'text-lg shrink-0' : 'text-sm mt-0.5 truncate'}`}>
+            {snapshot.isSleepingNow && activeTimer
+              ? formatElapsedSince(activeTimer.startTime, nowTick).replace('前', '')
+              : snapshot.awakeSinceTs
+                ? formatElapsedSince(snapshot.awakeSinceTs, nowTick).replace('前', '')
+                : '暂无'}
+          </div>
+          {!elderMode && (
+            <div className="text-[10px] text-indigo-500 dark:text-indigo-400 mt-0.5 truncate">
+              {snapshot.isSleepingNow ? '睡眠计时中' : '留意困倦信号'}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Daily Supplement Quick Check-in Pills */}
